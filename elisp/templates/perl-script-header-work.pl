@@ -1,16 +1,17 @@
-<<<SHEBANG>>>>
+<<<SHEBANG>>>
 
 # =============================================================================
-#   Copyright © <<<YEAR>>> - <<<YEAR>>> -  10Beauty INC.  All Rights Reserved.
+#   Copyright © <<<YEAR>>> - <<<YEAR>>>  Honeywell Technologies.
+#
+#   All Rights Reserved.
 #
 #   Redistribution of this file, in original or modified form, without
-#   prior written consent of 10Beauty INC is prohibited.
+#   prior written consent of Honeywell Technologies is prohibited.
 #
 # -----------------------------------------------------------------------------
 #
 # =============================================================================
 
-use strict;
-use v5.10;
+use Modern::Perl;
 
 use constant _ME_ => $0 =~ m=([^/]+)$=;
