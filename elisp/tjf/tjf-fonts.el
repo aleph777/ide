@@ -90,9 +90,9 @@
        (source-sans           (car (member "Source Sans Pro"         font-family-list)))
 
        (fixed-font
-        (or hack bitstream envy ubuntu fantasque
+        (or hack-nerd hack bitstream envy ubuntu fantasque
             anka lilex julia cousine input recursive liberation monofoki consolas
-            meslo twilio camingo dm source-code-pro iosevka courier-prime
+            jet meslo twilio camingo dm source-code-pro iosevka courier-prime
             ia-writer monoid firacode
             hermit intel-one
             go-mono monaspace-argon monaspace-krypton monaspace-radon
