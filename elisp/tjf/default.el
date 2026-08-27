@@ -34,16 +34,45 @@
 (message "Configuring from default.el...")
 
 ;;
-(enable-theme 'fontaine)
+(enable-theme 'honeywell)
+
+(defvar ligature-def '("|||>" "<|||" "<==>" "<!--" "####" "~~>" "***" "||=" "||>"
+                       ":::" "::=" "=:=" "===" "==>" "=!=" "=>>" "=<<" "=/=" "!=="
+                       "!!." ">=>" ">>=" ">>>" ">>-" ">->" "->>" "-->" "---" "-<<"
+                       "<~~" "<~>" "<*>" "<||" "<|>" "<$>" "<==" "<=>" "<=<" "<->"
+                       "<--" "<-<" "<<=" "<<-" "<<<" "<+>" "</>" "###" "#_(" "..<"
+                       "..." "+++" "/==" "///" "_|_" "www" "&&" "^=" "~~" "~@" "~="
+                       "~>" "~-" "**" "*>" "*/" "||" "|}" "|]" "|=" "|>" "|-" "{|"
+                       "[|" "]#" "::" ":=" ":>" ":<" "$>" "==" "=>" "!=" "!!" ">:"
+                       ">=" ">>" ">-" "-~" "-|" "->" "--" "-<" "<~" "<*" "<|" "<:"
+                       "<$" "<=" "<>" "<-" "<<" "<+" "</" "#{" "#[" "#:" "#=" "#!"
+                       "##" "#(" "#?" "#_" "%%" ".=" ".-" ".." ".?" "+>" "++" "?:"
+                       "?=" "?." "??" ";;" "/*" "/=" "/>" "//" "__" "~~" "(*" "*)"
+                       "\\\\" "://"))
+
+(defun message--with-timestamp (format-string &rest args)
+  "Add FORMAT-STRING timestamp (using ARGS) to `*Messages*' buffer."
+  (when (and (>   (length  format-string) 0)
+             (not (string= format-string " ")))
+    (let ((deactivate-mark nil))
+      (save-mark-and-excursion
+        (with-current-buffer "*Messages*"
+          (let ((inhibit-read-only t))
+            (goto-char (point-max))
+            (when (not (bolp)) (newline))
+            (insert (format-time-string "[%T.%3N] " (current-time)))))))))
+
+(advice-add 'message :before 'message--with-timestamp)
 
 (defvar tjf:default/package-initialize nil
   "Package initialization guard.")
 
 (unless tjf:default/package-initialize
   (package-initialize)
-  (add-to-list 'package-archives '("melpa"        . "https://melpa.org/packages/")       t)
-  (add-to-list 'package-archives '("melpa-stable" . "http://stable.melpa.org/packages/") t)
-  (add-to-list 'package-archives '("non-gnu"      . "https://elpa.nongnu.org/nongnu/")   t)
+  (setq package-archives (list))
+  (add-to-list 'package-archives '("melpa"        . "https://melpa.org/packages/")                 t)
+  (add-to-list 'package-archives '("melpa-stable" . "https://stable.melpa.org/packages/")          t)
+   ;; (add-to-list 'package-archives '("non-gnu"      . "https://elpa.nongnu.org/nongnu/")   t)
 
   (setq package-archive-priorities '(("gnu"				.	10)
 									 ("non-gnu"			.	20)
@@ -145,7 +174,8 @@
   (fast-but-imprecise-scrolling    t)
   (font-lock-maximum-decoration    t)
   (fill-column                     8192)
-  (gnutls-min-prime-bits           80)
+  (gnutls-min-prime-bits           nil)
+  (imenu-sort-function             'imenu--sort-by-name)
   (initial-scratch-message         nil)
   (line-spacing                    0)
   (mode-require-final-newline      nil)
@@ -179,7 +209,92 @@
 (use-package tjf-menubar          :ensure nil :demand
   ;; :hook
   :config
+  (defun menu-bar-update-buffers (&optional force)
+    "If user discards the Buffers item, play along."
+    (and (lookup-key (current-global-map) [menu-bar buffer])
+         (or force (frame-or-buffer-changed-p))
+         (let ((buffers (buffer-list))
+	           frames buffers-menu)
+           ;; Ignore the initial frame if present.  It can happen if
+           ;; Emacs was started as a daemon.  (bug#53740)
+           (dolist (frame (frame-list))
+             (unless (frame-initial-p frame)
+               (push frame frames)))
+	       ;; Make the menu of buffers proper.
+	       (setq buffers-menu
+                 (let ((i 0)
+		               (limit (and (integerp buffers-menu-max-size)
+				                   (> buffers-menu-max-size 1)
+				                   buffers-menu-max-size))
+                       alist)
+		           ;; Put into each element of buffer-list
+		           ;; the name for actual display,
+		           ;; perhaps truncated in the middle.
+                   (while buffers
+                     (let* ((buf (pop buffers))
+                            (name (buffer-name buf)))
+                       (unless (eq ?\s (aref name 0))
+                         (push (menu-bar-update-buffers-1
+                                (cons buf
+				                      (if (and (integerp buffers-menu-buffer-name-length)
+					                           (> (length name) buffers-menu-buffer-name-length))
+					                      (concat
+					                       (substring
+					                        name 0 (/ buffers-menu-buffer-name-length 2))
+					                       "..."
+					                       (substring
+					                        name (- (/ buffers-menu-buffer-name-length 2))))
+				                        name)
+                                      ))
+                               alist)
+                         ;; If requested, list only the N most recently
+                         ;; selected buffers.
+                         (when (eql limit (setq i (1+ i)))
+                           (setq buffers nil)))))
+		           (list (menu-bar-buffer-vector alist))))
+
+	       ;; Make a Frames menu if we have more than one frame.
+	       (when (cdr frames)
+	         (let* ((frames-vec (make-vector (length frames) nil))
+                    (frames-menu
+                     (cons 'keymap
+                           (list "Select Frame" frames-vec)))
+                    (i 0))
+               (dolist (frame frames)
+                 (aset frames-vec i
+                       (cons
+                        (frame-parameter frame 'name)
+                        (lambda ()
+                          (interactive) (menu-bar-select-frame frame))))
+                 (setq i (1+ i)))
+	           ;; Put it after the normal buffers
+	           (setq buffers-menu
+		             (nconc buffers-menu
+			                `((frames-separator "--")
+			                  (frames menu-item "Frames" ,frames-menu))))))
+
+	       ;; Add in some normal commands at the end of the menu.
+	       (setq buffers-menu
+	             (nconc buffers-menu menu-bar-buffers-menu-command-entries))
+
+           ;; We used to "(define-key (current-global-map) [menu-bar buffer]"
+           ;; but that did not do the right thing when the [menu-bar buffer]
+           ;; entry above had been moved (e.g. to a parent keymap).
+	       (define-key global-map [menu-bar buffer] (cons "Window" global-buffers-menu-map)))))
   (tjf:menubar/config))
+
+(use-package msb                  :ensure nil :commands msb-mode
+  :custom
+  (msb-display-invisible-buffers-p t)
+  (msb-display-most-recently-used  10)
+  (msb-max-menu-items              nil)
+  :config
+  (message "Config msb...done") )
+
+(use-package tjf-msb              :ensure nil
+  :config
+  (setq msb-menu-cond tjf:msb/menus)
+  (msb-mode))
 
 (use-package tjf-tabline          :ensure nil
   :custom
@@ -218,14 +333,16 @@
   (message "Config git-gutter...done"))
 
 (use-package indent-bars          :ensure t   :after treesit
+  :vc (:url "https://github.com/jdtsmith/indent-bars.git")
   :custom
   (indent-bars-treesit-support nil)
   (indent-bars-treesit-ignore-blank-lines-types '("module"))
   ;; Add other languages as needed
   (indent-bars-treesit-scope
-   '((c    function_definition for_statement if_statement while_statement)
-	 (c++  function_definition class_definition for_statement if_statement while_statement)
-	 (perl function_definition class_definition for_statement if_statement while_statement)
+   '((c      function_definition                  for_statement if_statement while_statement)
+	 (c++    function_definition class_definition for_statement if_statement while_statement)
+	 (perl   function_definition class_definition for_statement if_statement while_statement)
+     (python function_definition class_definition for_statement if_statement while_statement with_statement)
 	 ))
   :hook
   (paragraph-indent-text-mode . indent-bars-mode)
@@ -468,7 +585,7 @@
   :config
   (tjf:frame/config))
 
-(use-package tjf-lisp             :ensure nil
+(use-package tjf-lisp             :ensure nil :demand
   :init
   (message "tjf-lisp[1] init!!!!!")
   :hook
@@ -753,7 +870,7 @@
   (ergoemacs-mode 0)
   (message "Config ergoemacs-mode...done"))
 
-(use-package flycheck             :ensure t   :commands flycheck-mode
+(use-package flycheck             :ensure t   :commands flycheck-mode :disabled
   :hook ((prog-mode . flycheck-mode)
          ;; Show diagnostics inline, next to the code (Error Lens style)
          (prog-mode . flycheck-annotate-mode))
@@ -777,8 +894,9 @@
        (`interrupted " -")
        (`suspicious '(propertize " ?" 'face 'warning)))))
   :config
-  ;; Report Eglot's LSP diagnostics through Flycheck
-  (flycheck-eglot-mode 1))
+  Report Eglot's LSP diagnostics through Flycheck
+  (flycheck-eglot-mode 1)
+)
 
 (use-package flymake              :ensure nil :commands flymake-mode
   :hook
@@ -914,15 +1032,55 @@
   :config
   (message "Config treemacs-magit...done"))
 
-(use-package treesit-auto         :ensure t
+(use-package treesit              :ensure nil :demand
+  :config
+;; Emacs 31 Configuration Example
+  (setq treesit-auto-install-grammar 'always)
+  (setq treesit-enabled-modes        t)
+  ;; (setq treesit-language-source-alist
+  ;;       '((bash       . ("https://github.com/tree-sitter/tree-sitter-bash"       "v0.25.1"))
+  ;;         (c          . ("https://github.com/tree-sitter/tree-sitter-c"          "v0.24.2"))
+  ;;         ;; (c-sharp    . ("https://github.com/tree-sitter/tree-sitter-c-sharp"    "v0.20.0"))
+  ;;         ;; (cmake      . ("https://github.com/uyha/tree-sitter-cmake"             "v0.4.1"))
+  ;;         (cpp        . ("https://github.com/tree-sitter/tree-sitter-cpp"        "v0.23.4"))
+  ;;         (css        . ("https://github.com/tree-sitter/tree-sitter-css"        "v0.25.0"))
+  ;;         ;; (elisp      . ("https://github.com/Wilfred/tree-sitter-elisp"          "1.3.0"))
+  ;;         (html       . ("https://github.com/tree-sitter/tree-sitter-html"       "v0.23.2"))
+  ;;         (javascript . ("https://github.com/tree-sitter/tree-sitter-javascript" "v0.25.0"))
+  ;;         (json       . ("https://github.com/tree-sitter/tree-sitter-json"       "v0.24.8"))
+  ;;         ;; (latex      . ("https://github.com/latex-lsp/tree-sitter-latex"        "v0.3.0"))
+  ;;         (make       . ("https://github.com/alemuller/tree-sitter-make"         "main"))
+  ;;         (markdown   . ("https://github.com/MDeiml/tree-sitter-markdown"        "v0.5.2"))
+  ;;         (pod        . ("https://github.com/tree-sitter-perl/tree-sitter-pod"   "release"))
+  ;;         (perl       . ("https://github.com/tree-sitter-perl/tree-sitter-perl"  "release"))
+  ;;         (rust       . ("https://github.com/tree-sitter/tree-sitter-rust"       "v0.24.2"))
+  ;;         (python     . ("https://github.com/tree-sitter/tree-sitter-python"     "v0.25.0"))
+  ;;         (toml       . ("https://github.com/tree-sitter/tree-sitter-toml"       "v0..5.1"))
+  ;;         (yaml       . ("https://github.com/ikatyang/tree-sitter-yaml"          "v0.5.0"))))
+
+  ;; (mapc #'treesit-install-language-grammar (mapc #'(lambda (lang) (and (not (treesit-ready-p lang)) lang)) (mapcar #'car treesit-language-source-alist)))
+)
+
+(use-package treesit-auto         :ensure t   :after treesit
   :preface
   (defvar treesit-auto-mode--set-explicitly nil)
   :custom
-  (treesit-auto-install t)
+  (treesit-auto-install-all t)
   :config
+  ;; (unless (treesit-ready-p 'bash)
+  ;;   (treesit-install-language-grammar 'bash))
+  ;; (unless (treesit-ready-p 'c)
+  ;;   (treesit-install-language-grammar 'c))
+  ;; (unless (treesit-ready-p 'cpp)
+  ;;   (treesit-install-language-grammar 'c))
+  ;; (unless (treesit-ready-p 'perl)
+  ;;   (treesit-install-language-grammar 'perl))
+  ;; (unless (treesit-ready-p 'python)
+  ;;   (treesit-install-language-grammar 'python))
   (setq treesit-font-lock-level 4)
   (treesit-auto-add-to-auto-mode-alist 'all)
-  (global-treesit-auto-mode))
+  (global-treesit-auto-mode 1)
+  (message "Config treesit-auto...done"))
 
 (use-package ws-butler            :ensure t
   :diminish ws-butler-mode
@@ -998,6 +1156,11 @@
   (define-key cperl-mode-map "["        nil)
   (message "Config cperl-mode...done"))
 
+(use-package cmake-ts-mode         :ensure nil :commands (cmake-ts-mode cmake-mode)
+  :config
+  (message "Config cmake-ts-mode...done")
+)
+
 (use-package cpp-auto-include     :ensure t   :after tjf-cpp
   :config
   (cpp-auto-include)
@@ -1008,16 +1171,17 @@
   (message "Config csharp-mode...done"))
 
 (use-package csv-mode             :ensure t :commands csv-mode
+  :vc (:url "https://github.com/emacsmirror/csv-mode.git")
   :init
   (defun csv-highlight (&optional separator)
     (interactive (list (when current-prefix-arg (read-char "Separator: "))))
     (font-lock-mode 1)
     (let* ((separator (or separator ?\,))
            (n (count-matches (string separator) (line-beginning-position) (line-end-position)))
-           (colors (loop for i from 0 to 1.0 by (/ 2.0 n)
+           (colors (cl-loop for i from 0 to 1.0 by (/ 2.0 n)
                          collect (apply 'color-rgb-to-hex
                                         (color-hsl-to-rgb i 0.3 0.5)))))
-      (loop for i from 2 to n by 2
+      (cl-loop for i from 2 to n by 2
             for c in colors
             for r = (format "^\\([^%c\n]+%c\\)\\{%d\\}" separator separator i)
             do (font-lock-add-keywords nil `((,r (1 '(face (:foreground ,c)))))))))
@@ -1047,7 +1211,15 @@
   ;; (text-mode                  . jinx-mode)
 )
 
-(use-package json-ts-mode         :ensure nil :commands json-ts-mode)
+(use-package java-ts-mode         :ensure nil :commands (java-ts-mode java-mode)
+  :config
+  (message "Config java-ts-mode...done")
+)
+
+(use-package json-ts-mode         :ensure nil :commands (json-ts-mode json-mode)
+  :config
+  (message "Config json-ts-mode...done")
+)
 
 (use-package make-mode            :ensure nil :commands makefile-gmake-mode
   :hook
@@ -1062,7 +1234,17 @@
   (markdown-mode . (lambda ()
                      (setq-local completion-at-point-functions (cons #'markdown-complete-at-point completion-at-point-functions)))))
 
-(use-package markdown-ts-mode     :ensure t   :commands markdown-ts-mode)
+(use-package markdown-ts-mode     :ensure t   :commands markdown-ts-mode :disabled
+  :hook
+  (markdown-ts-mode . (lambda ()
+                        (setq-local completion-at-point-functions (cons #'markdown-complete-at-point completion-at-point-functions)))))
+
+(use-package md-ts-mode           :ensure t   :commands (markdown-mode md-ts-mode markdown-ts-mode)
+  :hook
+  (md-ts-mode . (lambda ()
+                  (setq-local completion-at-point-functions (cons #'markdown-complete-at-point completion-at-point-functions))))
+  :config
+  (message "Config md-ts-mode...done"))
 
 (use-package modern-cpp-font-lock :ensure t   :after cc-mode :disabled
   :diminish modern-c++-font-lock-mode
@@ -1072,7 +1254,7 @@
   :config
   (message "Config modern-cpp-font-lock...done"))
 
-(use-package modern-sh            :ensure t
+(use-package modern-sh            :ensure t   :disabled
   :commands modern-sh-mode
   :hook
   (sh-mode . modern-sh-mode)
@@ -1085,7 +1267,9 @@
 
 (use-package paradox              :ensure t   :commands paradox-list-packages)
 
-(use-package perl-ts-mode         :ensure t   :commands perl-ts-mode)
+(use-package perl-ts-mode         :ensure t   :commands (perl-ts-mode cperl-mode perl-mode)
+  :config
+  (message "Config perl-ts-mode...done"))
 
 (use-package python               :ensure nil :commands python-mode :disabled
  :custom
@@ -1097,6 +1281,11 @@
 (use-package python-ts-mode       :ensure nil :commands python-ts-mode)
 
 (use-package rainbow-mode         :ensure nil :commands rainbow-mode)
+
+(use-package ruby-ts-mode         :ensure nil :commands (ruby-ts-mode ruby-mode)
+  :config
+  (message "Config ruby-ts-mode...done")
+)
 
 (use-package tetris               :ensure nil :commands tetris
   :custom
@@ -1118,7 +1307,9 @@
   :config
   (tjf:c/config))
 
-(use-package tjf-cc               :ensure nil :after c-ts-mode)
+(use-package tjf-cc               :ensure nil :after c-ts-mode
+  :config
+  (message "Config tjf-cc...done"))
 
 (use-package tjf-clips            :ensure nil :after clips-mode :disabled
   :hook
@@ -1130,24 +1321,26 @@
   :config
   (tjf:cpp/config))
 
-(use-package tjf-csharp           :ensure nil :after csharp-mode
+(use-package tjf-csharp           :ensure nil :commands csharp-mode
   :hook
-  (csharp-mode 'tjf:csharp/setup))
+  (csharp-mode . tjf:csharp/setup))
 
-(use-package tjf-perl             :ensure nil :after perl-ts-mode
+(use-package tjf-perl             :ensure nil :commands (perl-ts-mode tjf:perl/convert)
   :hook
-  (cperl-mode   . tjf:perl/hook)
   (perl-ts-mode . tjf:perl/hook)
   :config
-  (tjf:perl/config)
-  ;; (add-to-list 'eglot-server-programs '(cperl-mode . ("perl" "-MPerl::LanguageServer" "-e" "Perl::LanguageServer::run")))
-)
+  (tjf:perl/config))
 
-(use-package tjf-python           :ensure nil :after python
+(use-package tjf-python           :ensure nil :commands python
   :hook
   (python-mode . tjf:python/hook)
   :config
   (tjf:python/config))
+
+(use-package toml-ts-mode         :ensure nil :commands (toml-ts-mode toml-mode)
+  :config
+  (message "Config toml-ts-mode...done")
+)
 
 (use-package whitespace           :ensure nil :commands whitespace-mode
   :diminish whitespace-mode
