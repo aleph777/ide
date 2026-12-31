@@ -208,7 +208,7 @@ fi
 export PS1=${PROMPT_COLOR}'\h[${THIS_ARCH} ${OS_DISTRO} ${OS_RELEASE}] \W> '${NORMAL}
 
 #
-AT_FILE="$HOME/shared/ide/bashrc_token"
+AT_FILE="$IDE/bashrc_token"
 
 if [ -e "$AT_FILE" ]; then
     source "$AT_FILE"
