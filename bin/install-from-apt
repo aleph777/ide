@@ -2,7 +2,7 @@
 
 #         Copyright © 2023-2026 Tom Fontaine
 
-# Title:  install-from-cpan
+# Title:  install-from-apt
 # Author: Thomas J Fontaine
 # Date:   12-Jun-2023
 
@@ -81,20 +81,26 @@ my @numbered = qw(clang:^clang-\d+/
                   clang-tools:^clang-tools-\d+
                   clangd:^clangd-\d+
                   gcc:^gcc-\d+/
+                  libcurl:libcurl\d+-openssl-dev
                   libgccjit:^libgccjit-\d+-dev
                   libgnutls:^libgnutls\d+-dev
 );
 
-my @packages = qw(autoconf
+my @packages = qw(7zip
+                  autoconf
                   build-essential
+                  cargo
                   cpanminus
                   cppcheck
+                  curl
                   ffmpeg
                   flex
                   fonts-inter
+                  gh
                   indent
                   jupyter
                   klatexformula
+                  libcairo2-dev
                   libffi-dev
                   libgdbm-dev
                   libgif-dev
@@ -104,6 +110,7 @@ my @packages = qw(autoconf
                   libjansson-dev
                   libjpeg-dev
                   liblcms2-dev
+                  libldap-dev
                   libncurses-dev
                   libotf-dev
                   libpng-dev
@@ -113,12 +120,22 @@ my @packages = qw(autoconf
                   libsystemd-dev
                   libtiff5-dev
                   libtree-sitter-dev
+                  libx11-dev
+                  libxcb-damage0-dev
+                  libxcb-shape0-dev
+                  libxcb-xfixes0-dev
+                  libxcb1-dev
+                  libxdamage-dev
+                  libxext-dev
+                  libxfixes-dev
                   libxml2-dev
                   libxpm-dev
+                  libxrender-dev
                   libyaml-dev
                   net-tools
-                  p7zip-full
+                  pkg-config
                   python3-dev
+                  rustc
                   sdcv
                   sloccount
                   texinfo
@@ -129,4 +146,6 @@ my @packages = qw(autoconf
 
 my @install = sort { $a cmp $b } (map { verifyPackage($_) } @packages), map { findNumberedPackage($_) } @numbered;
 
+system "apt update";
 installPackage($_) for @install;
+system "cargon install perl-lsp";

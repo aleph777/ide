@@ -148,8 +148,17 @@
 
 (define-key-after  (default-value 'tool-bar-map) [separator-6] menu-bar-separator)
 
+(tool-bar-add-item "hide"                      'hs-hide-all            'hide   :label "" :help "Hide")
+(define-key tool-bar-map [(control hide)]      'hs-hide-block)
+(define-key tool-bar-map [(meta    hide)]      'hs-hide-level)
+(tool-bar-add-item "show"                      'hs-show-all            'show   :label "" :help "Show")
+(define-key tool-bar-map [(control show)]      'hs-show-block)
 (tool-bar-add-item "filter"                    'flush-lines            'flush  :label "" :help "Flush lines"    :visible '(tjf:flags/is-rw?))
 (define-key tool-bar-map [(control flush)]     'keep-lines)
+(tool-bar-add-item "sort"                      'tjf:sort/alpha         'sort   :label "" :help "Sort"           :visible '(tjf:flags/is-rw?))
+(define-key tool-bar-map [(control      sort)] 'tjf:sort/alpha-field)
+(define-key tool-bar-map [(        meta sort)] 'tjf:sort/numeric)
+(define-key tool-bar-map [(control meta sort)] 'tjf:sort/numeric-field)
 (tool-bar-add-item "case"                      'tjf:edit/downcase      'case   :label "" :help "Down case"      :visible '(tjf:flags/is-rw?))
 (define-key tool-bar-map [(control      case)] 'tjf:edit/upcase)
 (define-key tool-bar-map [(        meta case)] 'tjf:edit/capitalize)
@@ -165,12 +174,6 @@
 (define-key tool-bar-map [(control cpmake)]    'compile)
 (tool-bar-add-item "checkup"              'tjf:perl/syntax-check   'pschk  :label "" :help "Syntax check"   :visible '(tjf:mode/is-mode? tjf:mode/perl-mode))
 
-;; (tool-bar-add-item "00-hide"    'hs-hide-block             'hide :label "" :help "hide block" :visible 'hs-minor-mode)
-;; (tool-bar-add-item "00-show"    'hs-show-block             'show :label "" :help "Show block" :visible 'hs-minor-mode)
-;; (tool-bar-add-item "toggle-case" 'tjf:edit/capitalize      'capitalize :label "" :help "Toggle case"    :visible '(tjf:flags/is-rw?))
-
-;; (tool-bar-add-item "bookmark" 'bm-toggle                          'bookmark :label "" :help "Bookmark toggle" :visible '(tjf:mode/is-not-shell-mode?))
-
 (define-key-after  (default-value 'tool-bar-map) [separator-7] menu-bar-separator)
 
 
@@ -185,6 +188,8 @@
 
 (tool-bar-add-item "treemacs"   'treemacs                 'tree   :label "" :help "Toggle treemacs")
 (tool-bar-add-item "terminal"   'tjf:tools/open-new-shell 'shell  :label "" :help "Open new shell")
+(tool-bar-add-item "diff"       'ediff-buffers            'diff   :label "" :help "Diff")
+(define-key tool-bar-map [(control diff)] 'ediff-files)
 (tool-bar-add-item "menu"       'tjf:menubar/update       'update :label "" :help "Force umenu update")
 (tool-bar-add-item "reset-size" 'tjf:frame/reset-size     'size   :label "" :help "Reset window")
 (define-key tool-bar-map [(control size)] 'tjf:frame/half-size)

@@ -21,9 +21,9 @@
  '(flycheck-flake8-maximum-line-length 200)
  '(native-comp-async-report-warnings-errors nil)
  '(package-selected-packages
- '(anaconda-mode anzu async bash-completion bazel blamer bm cape clang-capf clean-aindent-mode consult corfu cpp-auto-include diminish eldoc-box ergoemacs-mode f git-gutter helpful indent-bars kind-icon langtool loccur marginalia mic-paren minions orderless pos-tip powerline powerthesaurus prescient rainbow-delimiters sdcv shift-number smartparens treemacs treemacs-magit treesit-auto undo-fu vertico volatile-highlights ws-butler))
+ '(anaconda-mode anzu apparmor-mode async bash-completion bazel blamer bm cape clang-capf clean-aindent-mode consult corfu corfu-prescient cpp-auto-include csv-mode diminish eldoc-box ergoemacs-mode f git-gutter helpful indent-bars jeison jinx kind-icon langtool loccur marginalia md-ts-mode mic-paren minions orderless paradox perl-ts-mode popup pos-tip powerline powerthesaurus prescient rainbow-delimiters sdcv shift-number showtip smartparens textsize treemacs treemacs-magit treesit-auto undo-fu vertico vertico-prescient volatile-highlights ws-butler yaml-mode))
  '(package-vc-selected-packages
- '((csv-mode :url "https://github.com/emacsmirror/csv-mode.git") (rainbow-mode :url "https://github.com/emacsmirror/rainbow-mode.git")))
+ '((indent-bars :url "https://github.com/jdtsmith/indent-bars.git") (csv-mode :url "https://github.com/emacsmirror/csv-mode.git") (rainbow-mode :url "https://github.com/emacsmirror/rainbow-mode.git")))
  '(paradox-github-token t)
  '(python-check-command "pyflakes3")
  '(rainbow-x-colors nil)

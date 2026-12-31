@@ -93,9 +93,10 @@
 
                       ;; A 2000
                       ((tjf:mode/is-mode? 'ada-mode)                  2000 "Ada Files (%d)")
-                      ((tjf:mode/is-mode? 'archive-mode)              2001 "Archive Files (%d)")
-                      ((tjf:mode/is-mode? 'asm-mode)                  2002 "Assembly Files (%d)")
-                      ((tjf:mode/is-mode? 'awk-mode)                  2003 "Awk Files (%d)")
+                      ((tjf:mode/is-mode? 'apparmor-mode)             2001 "AppArmor Files (%d)")
+                      ((tjf:mode/is-mode? 'archive-mode)              2002 "Archive Files (%d)")
+                      ((tjf:mode/is-mode? 'asm-mode)                  2003 "Assembly Files (%d)")
+                      ((tjf:mode/is-mode? 'awk-mode)                  2004 "Awk Files (%d)")
 
                       ;; B 2010
                       ((tjf:mode/is-mode? 'bat-mode)                  2010 "Batch Files (%d)")

@@ -72,7 +72,7 @@
   (setq package-archives (list))
   (add-to-list 'package-archives '("melpa"        . "https://melpa.org/packages/")                 t)
   (add-to-list 'package-archives '("melpa-stable" . "https://stable.melpa.org/packages/")          t)
-   ;; (add-to-list 'package-archives '("non-gnu"      . "https://elpa.nongnu.org/nongnu/")   t)
+  ;; (add-to-list 'package-archives '("non-gnu"      . "https://elpa.nongnu.org/nongnu/")   t)
 
   (setq package-archive-priorities '(("gnu"				.	10)
 									 ("non-gnu"			.	20)
@@ -361,9 +361,20 @@
   (minions-mode 1)
   (message "Config minions...done"))
 
+(use-package quiver               :ensure t
+  :vc (:url "https://github.com/vidjuheffex/quiver")
+;; (add-hook 'eglot-managed-mode-hook #'quiver-eglot-setup)
+;; (add-hook 'emacs-lisp-mode-hook #'quiver-elisp-setup)
+  :custom
+  (quiver-native-header-directory "/home/fontaine/emacs/src")
+  :hook
+  (eglot-managed-mode . quiver-eglot-setup)
+  (emacs-lisp-mode    . quiver-elisp-setup)
+)
+
 (use-package powerline            :ensure t
   :custom
-   (powerline-gui-use-vcs-glyph t)
+  (powerline-gui-use-vcs-glyph t)
   :config
   (message "powerline config...done"))
 
@@ -431,17 +442,19 @@
 				 (corfu-mode            1)
 				 (corfu-popupinfo-mode -1)
 				 (corfu-history-mode    1)))
-				 
+
   ;; Enable Corfu only for certain modes. See also `global-corfu-modes'.
   ;; :hook ((prog-mode . corfu-mode)
   ;;        (shell-mode . corfu-mode)
   ;;        (eshell-mode . corfu-mode))
 
-  :init
-  ;; (defvar corfu-mode--set-explicitly)
-  ;; Enable optional extension modes:
   :config
   (message "Config corfu...done"))
+
+(use-package corfu-prescient     :ensure t   :after prescient
+  :config
+  (corfu-prescient-mode +1)
+  (message "Config corfu-prescient...done"))
 
 (use-package consult-eglot        :ensure t   :after eglot :disabled
   :config
@@ -492,21 +505,10 @@
   (eglot-managed-mode . (lambda () (eglot-inlay-hints-mode -1)))
   :config
   (add-to-list 'eglot-server-programs '((perl-ts-mode cperl-mode) . ("pls")))
-  (add-to-list 'eglot-server-programs '((c-ts-mode cc-mode) .
-                                        ("clangd"
-                                         "-j=8"
-                                         "--compile-commands-dir=~/ide/cpp"
-                                         "--log=error"
-                                         "--malloc-trim"
-                                         "--background-index"
-                                         "--clang-tidy"
-                                         "--completion-style=detailed"
-                                         "--pch-storage=memory"
-                                         "--header-insertion=iwyu"
-                                         "--header-insertion-decorators=0")))
   (message "Config eglot...done"))
 
-(use-package kind-icon            :ensure t   :after marginalia
+(use-package kind-icon            :ensure nil :after marginalia
+  ;; :vc (:url "https://github.com/jdtsmith/kind-icon.git")
   :if
   (display-graphic-p)
   :config
@@ -550,18 +552,22 @@
 
 (use-package prescient            :ensure t   :after vertico
   :custom
-  (prescient-history-length           1000)
-  (vertico-prescient-enable-filtering t)
+  (prescient-history-length 1000)
   :config
   (prescient-persist-mode +1)
-  (corfu-prescient-mode   +1)
-  (vertico-prescient-mode +1)
   (message "Config prescient...done"))
 
 (use-package vertico              :ensure t   :after cape
   :config
   (vertico-mode 1)
   (message "Config vertico...done"))
+
+(use-package vertico-prescient     :ensure t   :after prescient
+  :custom
+  (vertico-prescient-enable-filtering t)
+  :config
+  (vertico-prescient-mode +1)
+  (message "Config vertico-prescient...done"))
 
 ;; ================================= TJF =========================================
 
@@ -850,8 +856,8 @@
 
 (use-package blamer               :ensure t
   :custom
- (blamer-avatar-folder      "~/.config/emacs/blamer/avatars/")
- (blamer-smart-background-p nil)
+  (blamer-avatar-folder      "~/.config/emacs/blamer/avatars/")
+  (blamer-smart-background-p nil)
   :config
   (global-blamer-mode -1)
   (message "Config blamer...done"))
@@ -870,7 +876,7 @@
   (ergoemacs-mode 0)
   (message "Config ergoemacs-mode...done"))
 
-(use-package flycheck             :ensure t   :commands flycheck-mode :disabled
+(use-package flycheck             :ensure t   :commands flycheck-mode
   :hook ((prog-mode . flycheck-mode)
          ;; Show diagnostics inline, next to the code (Error Lens style)
          (prog-mode . flycheck-annotate-mode))
@@ -894,9 +900,8 @@
        (`interrupted " -")
        (`suspicious '(propertize " ?" 'face 'warning)))))
   :config
-  Report Eglot's LSP diagnostics through Flycheck
-  (flycheck-eglot-mode 1)
-)
+  (flycheck-eglot-mode 1) ;; Report Eglot's LSP diagnostics through Flycheck
+  (message "Somebody loaded flycheck!!!"))
 
 (use-package flymake              :ensure nil :commands flymake-mode
   :hook
@@ -1034,32 +1039,9 @@
 
 (use-package treesit              :ensure nil :demand
   :config
-;; Emacs 31 Configuration Example
+  ;; Emacs 31 Configuration Example
   (setq treesit-auto-install-grammar 'always)
-  (setq treesit-enabled-modes        t)
-  ;; (setq treesit-language-source-alist
-  ;;       '((bash       . ("https://github.com/tree-sitter/tree-sitter-bash"       "v0.25.1"))
-  ;;         (c          . ("https://github.com/tree-sitter/tree-sitter-c"          "v0.24.2"))
-  ;;         ;; (c-sharp    . ("https://github.com/tree-sitter/tree-sitter-c-sharp"    "v0.20.0"))
-  ;;         ;; (cmake      . ("https://github.com/uyha/tree-sitter-cmake"             "v0.4.1"))
-  ;;         (cpp        . ("https://github.com/tree-sitter/tree-sitter-cpp"        "v0.23.4"))
-  ;;         (css        . ("https://github.com/tree-sitter/tree-sitter-css"        "v0.25.0"))
-  ;;         ;; (elisp      . ("https://github.com/Wilfred/tree-sitter-elisp"          "1.3.0"))
-  ;;         (html       . ("https://github.com/tree-sitter/tree-sitter-html"       "v0.23.2"))
-  ;;         (javascript . ("https://github.com/tree-sitter/tree-sitter-javascript" "v0.25.0"))
-  ;;         (json       . ("https://github.com/tree-sitter/tree-sitter-json"       "v0.24.8"))
-  ;;         ;; (latex      . ("https://github.com/latex-lsp/tree-sitter-latex"        "v0.3.0"))
-  ;;         (make       . ("https://github.com/alemuller/tree-sitter-make"         "main"))
-  ;;         (markdown   . ("https://github.com/MDeiml/tree-sitter-markdown"        "v0.5.2"))
-  ;;         (pod        . ("https://github.com/tree-sitter-perl/tree-sitter-pod"   "release"))
-  ;;         (perl       . ("https://github.com/tree-sitter-perl/tree-sitter-perl"  "release"))
-  ;;         (rust       . ("https://github.com/tree-sitter/tree-sitter-rust"       "v0.24.2"))
-  ;;         (python     . ("https://github.com/tree-sitter/tree-sitter-python"     "v0.25.0"))
-  ;;         (toml       . ("https://github.com/tree-sitter/tree-sitter-toml"       "v0..5.1"))
-  ;;         (yaml       . ("https://github.com/ikatyang/tree-sitter-yaml"          "v0.5.0"))))
-
-  ;; (mapc #'treesit-install-language-grammar (mapc #'(lambda (lang) (and (not (treesit-ready-p lang)) lang)) (mapcar #'car treesit-language-source-alist)))
-)
+  (setq treesit-enabled-modes        t))
 
 (use-package treesit-auto         :ensure t   :after treesit
   :preface
@@ -1067,20 +1049,40 @@
   :custom
   (treesit-auto-install-all t)
   :config
-  ;; (unless (treesit-ready-p 'bash)
-  ;;   (treesit-install-language-grammar 'bash))
-  ;; (unless (treesit-ready-p 'c)
-  ;;   (treesit-install-language-grammar 'c))
-  ;; (unless (treesit-ready-p 'cpp)
-  ;;   (treesit-install-language-grammar 'c))
-  ;; (unless (treesit-ready-p 'perl)
-  ;;   (treesit-install-language-grammar 'perl))
-  ;; (unless (treesit-ready-p 'python)
-  ;;   (treesit-install-language-grammar 'python))
+  (unless (treesit-ready-p 'bash)
+    (treesit-install-language-grammar 'bash))
+  (unless (treesit-ready-p 'c)
+    (treesit-install-language-grammar 'c))
+  (unless (treesit-ready-p 'cpp)
+    (treesit-install-language-grammar 'c))
+  (unless (treesit-ready-p 'perl)
+    (treesit-install-language-grammar 'perl))
+  (unless (treesit-ready-p 'python)
+    (treesit-install-language-grammar 'python))
   (setq treesit-font-lock-level 4)
   (treesit-auto-add-to-auto-mode-alist 'all)
   (global-treesit-auto-mode 1)
   (message "Config treesit-auto...done"))
+
+;; Commands for enabling treesit-fold:
+
+;; treesit-fold-mode                   enable treesit-fold-mode in the current buffer.
+;; global-treesit-fold-mode            enable treesit-fold-mode whenever tree-sitter is turned on and the major mode is supported by treesit-fold.
+;; treesit-fold-indicators-mode        enable treesit-fold with indicators in the current buffer. See plugins section.
+;; global-treesit-fold-indicators-mode enable treesit-fold with indicators globally. See plugins section.
+;; treesit-fold-line-comment-mode      enable line comment folding.
+
+;;  treesit-fold-close            fold the current syntax node.
+;;  treesit-fold-open             open the outermost fold of the current syntax node. Keep the sub-folds close.
+;;  treesit-fold-open-recursively open all folds inside the current syntax node.
+;;  treesit-fold-close-all        close all foldable syntax nodes in the current buffer.
+;;  treesit-fold-open-all         open all folded syntax nodes in the current buffer.
+;;  treesit-fold-toggle           toggle the syntax node at `point'.
+
+(use-package treesit-fold         :ensure t   :commands (treesit-fold-mode global-treesit-fold-mode
+                                                                           treesit-fold-indicators-mode global-treesit-fold-indicators-mode
+                                                                           treesit-fold-line-comment-mode)
+  :vc (:url "https://github.com/emacs-tree-sitter/treesit-fold.git"))
 
 (use-package ws-butler            :ensure t
   :diminish ws-butler-mode
@@ -1098,6 +1100,15 @@
   (python-mode . anaconda-mode)
   (python-mode . anaconda-eldoc-mode))
 
+(use-package awk-ts-mode          :ensure t   :commands awk-ts-mode)
+
+(use-package apparmor-mode        :ensure t   :commands apparmor-mode)
+
+(use-package bash-completion      :ensure t   :after shell
+  :config
+  (bash-completion-setup)
+  (message "Config bash-completion...done"))
+
 (use-package bazel                :ensure t   :commands bazel-mode
   :hook
   (bazel-mode . (lambda ()
@@ -1105,11 +1116,6 @@
                               (cons #'bazel-completion-at-point completion-at-point-functions))))
   :config
   (message "Config bazel...done"))
-
-(use-package bash-completion      :ensure t   :after shell
-  :config
-  (bash-completion-setup)
-  (message "Config bash-completion...done"))
 
 (use-package c-ts-mode            :ensure nil :after cc-mode
   :config
@@ -1159,7 +1165,7 @@
 (use-package cmake-ts-mode         :ensure nil :commands (cmake-ts-mode cmake-mode)
   :config
   (message "Config cmake-ts-mode...done")
-)
+  )
 
 (use-package cpp-auto-include     :ensure t   :after tjf-cpp
   :config
@@ -1179,12 +1185,12 @@
     (let* ((separator (or separator ?\,))
            (n (count-matches (string separator) (line-beginning-position) (line-end-position)))
            (colors (cl-loop for i from 0 to 1.0 by (/ 2.0 n)
-                         collect (apply 'color-rgb-to-hex
-                                        (color-hsl-to-rgb i 0.3 0.5)))))
+                            collect (apply 'color-rgb-to-hex
+                                           (color-hsl-to-rgb i 0.3 0.5)))))
       (cl-loop for i from 2 to n by 2
-            for c in colors
-            for r = (format "^\\([^%c\n]+%c\\)\\{%d\\}" separator separator i)
-            do (font-lock-add-keywords nil `((,r (1 '(face (:foreground ,c)))))))))
+               for c in colors
+               for r = (format "^\\([^%c\n]+%c\\)\\{%d\\}" separator separator i)
+               do (font-lock-add-keywords nil `((,r (1 '(face (:foreground ,c)))))))))
   :hook
   (csv-mode . csv-guess-set-separator)
   (csv-mode . csv-highlight)
@@ -1199,33 +1205,47 @@
   :diminish face-remap-mode
   buffer-face-mode)
 
+(use-package go-ts-mode           :ensure nil :commands go-ts-mode)
+
 (use-package hideshow             :ensure nil :commands hs-minor-mode
   :diminish hs-minor-mode
   :hook
   (prog-mode-hook . hs-minor-mode))
+
+(use-package html-ts-mode         :ensure t   :commands html-ts-mode)
 
 (use-package jinx                 :ensure t   :commands jinx-mode
   :hook
   (markdown-mode              . jinx-mode)
   (paragraph-indent-text-mode . jinx-mode)
   ;; (text-mode                  . jinx-mode)
-)
+  )
 
 (use-package java-ts-mode         :ensure nil :commands (java-ts-mode java-mode)
   :config
   (message "Config java-ts-mode...done")
-)
+  )
+
+(use-package js-ts-mode           :ensure nil :commands js-ts-mode)
 
 (use-package json-ts-mode         :ensure nil :commands (json-ts-mode json-mode)
   :config
   (message "Config json-ts-mode...done")
-)
+  )
+
+(use-package julia-ts-mode        :ensure t   :commands julia-ts-mode)
+
+(use-package kotlin-ts-mode       :ensure t   :commands kotlin-ts-mode)
+
+(use-package lua-ts-mode          :ensure nil :commands lua-ts-mode)
 
 (use-package make-mode            :ensure nil :commands makefile-gmake-mode
   :hook
   (makefile-gmake-mode . (lambda ()
                            (setq-local completion-at-point-functions
                                        (cons #'makefile-completions-at-point completion-at-point-functions)))))
+
+(use-package makefile-ts-mode     :ensure t   :commands makefile-ts-mode :disabled)
 
 (use-package magit                :ensure t   :commands magit-status)
 
@@ -1265,6 +1285,8 @@
   :hook
   (org-mode . visual-line-mode))
 
+(use-package org-ts-mode          :ensure t   :commands org-ts-mode :disabled)
+
 (use-package paradox              :ensure t   :commands paradox-list-packages)
 
 (use-package perl-ts-mode         :ensure t   :commands (perl-ts-mode cperl-mode perl-mode)
@@ -1272,7 +1294,7 @@
   (message "Config perl-ts-mode...done"))
 
 (use-package python               :ensure nil :commands python-mode :disabled
- :custom
+  :custom
   (python-indent-guess-indent-offset-verbose nil)
   :hook
   (python-mode . (lambda ()
@@ -1282,10 +1304,14 @@
 
 (use-package rainbow-mode         :ensure nil :commands rainbow-mode)
 
+(use-package r-ts-mode            :ensure t   :commands r-ts-mode)
+
 (use-package ruby-ts-mode         :ensure nil :commands (ruby-ts-mode ruby-mode)
   :config
   (message "Config ruby-ts-mode...done")
-)
+  )
+
+(use-package sql-ts-mode          :ensure t   :commands sql-ts-mode :disabled)
 
 (use-package tetris               :ensure nil :commands tetris
   :custom
@@ -1301,6 +1327,8 @@
 
 (use-package textsize             :ensure t   :commands textsize-mode)
 
+(use-package toml-ts-mode         :ensure t   :commands toml-ts-mode)
+
 (use-package tjf-c                :ensure nil :after tjf-cc
   :hook
   (c-ts-mode . tjf:c/hook)
@@ -1309,6 +1337,18 @@
 
 (use-package tjf-cc               :ensure nil :after c-ts-mode
   :config
+  (add-to-list 'eglot-server-programs `((c-ts-mode c++-ts-mode c-mode c++-mode) .
+                                        (,tjf:cc/clangd
+                                         "-j=8"
+                                         "--compile-commands-dir=~/ide/cpp"
+                                         "--log=error"
+                                         "--malloc-trim"
+                                         "--background-index"
+                                         "--clang-tidy"
+                                         "--completion-style=detailed"
+                                         "--pch-storage=memory"
+                                         "--header-insertion=iwyu"
+                                         "--header-insertion-decorators=0")))
   (message "Config tjf-cc...done"))
 
 (use-package tjf-clips            :ensure nil :after clips-mode :disabled
@@ -1325,6 +1365,8 @@
   :hook
   (csharp-mode . tjf:csharp/setup))
 
+(use-package tjf-grammar          :ensure nil :commands tjf:grammar/refresh-grammars)
+
 (use-package tjf-perl             :ensure nil :commands (perl-ts-mode tjf:perl/convert)
   :hook
   (perl-ts-mode . tjf:perl/hook)
@@ -1340,7 +1382,9 @@
 (use-package toml-ts-mode         :ensure nil :commands (toml-ts-mode toml-mode)
   :config
   (message "Config toml-ts-mode...done")
-)
+  )
+
+(use-package typescript-ts-mode   :ensure t   :commands typescript-ts-mode)
 
 (use-package whitespace           :ensure nil :commands whitespace-mode
   :diminish whitespace-mode
@@ -1354,6 +1398,7 @@
 
 (use-package yaml-mode            :ensure t   :commands yaml-mode)
 
+(use-package yaml-ts-mode         :ensure nil :commands yaml-ts-mode)
 ;;
 (message "Configuring from default.el ...done")
 (emacs-init-time)

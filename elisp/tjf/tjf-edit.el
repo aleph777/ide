@@ -60,24 +60,24 @@
 (setq tjf:edit/menu-align
   '("Align"
     ["Align Columns Rectangle" pretty-rectangle       :enable (tjf:flags/enable-modify-region?)]
-    ["Align Columns Region"    tjf:edit/align-columns :enable (tjf:flags/enable-modify-region?)]
+    ["Align Columns"           tjf:edit/align-columns :enable (tjf:flags/enable-modify-region?)]
     ["Align Equals"            tjf:edit/align-equals  :enable (tjf:flags/enable-modify-region?)]
     ["Align Regexp..."         align-regexp           :enable (tjf:flags/enable-modify-region?)]))
 
 (defvar tjf:edit/menu-case)
 (setq tjf:edit/menu-case
   '("Case"
-    ["Capitalize Word or Region" tjf:edit/capitalize         :enable (tjf:flags/enable-write?)]
-    ["Downcase Word or Region"   tjf:edit/downcase-word      :enable (tjf:flags/enable-write?)]
-    ["Upcase Word or Region"     tjf:edit/upcase             :enable (tjf:flags/enable-write?)]
-    ["Toggle Camel Case"         ergoemacs-toggle-camel-case :enable (tjf:flags/enable-write?)]))
+    ["Capitalize"        tjf:edit/capitalize         :enable (tjf:flags/enable-write?)]
+    ["Downcase"          tjf:edit/downcase-word      :enable (tjf:flags/enable-write?)]
+    ["Upcase"            tjf:edit/upcase             :enable (tjf:flags/enable-write?)]
+    ["Toggle Camel Case" ergoemacs-toggle-camel-case :enable (tjf:flags/enable-write?)]))
 
 (defvar tjf:edit/menu-comment)
 (setq tjf:edit/menu-comment
   '("Comment"
-    ["Comment Region"         comment-region      :enable (tjf:flags/enable-comment?)]
-    ["Delete Comments Region" comment-kill-region :enable (tjf:flags/enable-comment?)]
-    ["Uncomment Region"       uncomment-region    :enable (tjf:flags/enable-comment?)]))
+    ["Comment"         comment-region      :enable (tjf:flags/enable-comment?)]
+    ["Uncomment"       uncomment-region    :enable (tjf:flags/enable-comment?)]
+    ["Delete Comments" comment-kill-region :enable (tjf:flags/enable-comment?)]))
 
 (defvar tjf:edit/menu-delete)
 (setq tjf:edit/menu-delete
@@ -97,11 +97,10 @@
      ["Delete Backward Word" backward-kill-word :enable (tjf:flags/enable-write?)]
      ["Delete Forward Word"  kill-word          :enable (tjf:flags/enable-write?)])))
 
-(defvar tjf:edit/menu-indent)
+(defvar tjf:edit/menu-indent) ;; !!! menu no longer needed !!!
 (setq tjf:edit/menu-indent
   '("Indent"
-    ["Indent Buffer" tjf:edit/indent :enable (tjf:flags/enable-buffer-operations?)]
-    ["Indent Region" tjf:edit/indent :enable (tjf:flags/enable-modify-region?)]))
+    ["Indent" tjf:edit/indent :enable (tjf:flags/enable-modify-region?)]))
 
 (defvar tjf:edit/menu-justify)
 (setq tjf:edit/menu-justify
@@ -142,10 +141,8 @@
     ["Trim Excess Whitespace "     delete-trailing-whitespace          :enable (tjf:flags/enable-write?)]
     ["---" nil :visible t :enable nil]
     ["Fix Indentation Whitespace" tjf:edit/spaceify-indetation :enable (tjf:flags/enable-write?)]
-    ["Tabify Buffer"              tjf:edit/tabify              :enable (tjf:flags/enable-buffer-operations?)]
-    ["Tabify Region"              tjf:edit/tabify              :enable (tjf:flags/enable-modify-region?)]
-    ["Untabify Buffer"            tjf:edit/untabify            :enable (tjf:flags/enable-buffer-operations?)]
-    ["Untabify Region"            tjf:edit/untabify            :enable (tjf:flags/enable-modify-region?)]
+    ["Tabify"                     tjf:edit/tabify              :enable (tjf:flags/enable-buffer-operations?)]
+    ["Untabify"                   tjf:edit/untabify            :enable (tjf:flags/enable-modify-region?)]
     ["---" nil :visible t :enable nil]
     ["DOS 2 Unix"                 tjf:edit/dos2unix            :enable (tjf:flags/enable-buffer-operations?)])
   )

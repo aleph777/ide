@@ -36,7 +36,6 @@
 (require 'flycheck)
 (require 's)
 (require 'tjf-edit)
-(require 'tjf-frame)
 (require 'tjf-macro)
 
 (eval-when-compile
@@ -161,7 +160,7 @@
   (interactive "*")
   (insert-file-contents header)
   (let ((author (user-full-name))
-        (title  (file-name-nondirectory (buffer-name)))
+        ;; (title  (file-name-nondirectory (buffer-name)))
         (date   (format-time-string "%d-%b-%Y"))
         (year   (format-time-string "%Y")))
     (tjf:edit/fill-skeleton "<<<SHEBANG>>>" tjf:perl/shebang)

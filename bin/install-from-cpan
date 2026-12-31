@@ -62,10 +62,8 @@ my @modules2 = qw(Archive::Tar
                   List::MoreUtils
                   Log::Log4perl
                   Modern::Perl
-                  MP3::Mplib
                   Math::Random::Secure
                   Perl::Critic
-                  Perl::LanguageServer
                   Perl::MinimumVersion
                   Regexp::Assemble
                   Scalar::Util
@@ -79,3 +77,5 @@ installModule($_) for @modules1;
 system join ' ',_CPAN_,'reload CPAN';
 
 installModule($_) for @modules2;
+#                  MP3::Mplib
+#                  Perl::LanguageServer

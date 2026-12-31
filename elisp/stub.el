@@ -1,5 +1,7 @@
 ;;; stub.el --- Stub initialization -*-lexical-binding: t-*- ;; --*-no-byte-compile: t ;; *-Emacs-Lisp-*-
 
+(require 'cl-lib)
+
 (let* ((home  (concat (getenv "HOME") "/"))
        (early (concat home "early-init.el"))
        (emacs (concat home ".emacs.el")))
@@ -32,14 +34,11 @@
   (setq package-archives (list
                           '("melpa"        . "https://melpa.org/packages/")
                           '("melpa-stable" . "https://stable.melpa.org/packages/")
-						  '("non-gnu"      . "https://github.com/elpa-mirrors/nongnu/packages/")
-						  '("elpa"         . "https://github.com/elpa-mirrors/elpa/packages/")))
+			  ))
   (package-initialize)
-  (setq package-archive-priorities '(("elpa"         . -1)
-                                     ("gnu"          . -1)
-									 ("non-gnu"      . 20)
-									 ("melpa-stable" . 30)
-									 ("melpa"        . 40)))
+  (setq package-archive-priorities '(("melpa-stable" . 30)
+				     ("melpa"        . 40)
+				     ))
   (setq tjf:default/package-initialize t))
 
 (global-set-key [kp-multiply] 'dabbrev-expand)

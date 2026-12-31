@@ -66,8 +66,14 @@
 (defvar tjf:cc/clang-version)
 (setq   tjf:cc/clang-version (car (cdr (s-split "-" tjf:cc/clang))))
 
+(defvar tjf:cc/clangd)
+(setq   tjf:cc/clangd (join "-" (list "clangd" tjf:cc/clang-version)))
+
 (defvar tjf:cc/clang-format)
 (setq   tjf:cc/clang-format (join "-" (list "clang-format" tjf:cc/clang-version)))
+
+(defvar tjf:cc/clang-tidy)
+(setq   tjf:cc/clang-tidy (join "-" (list "clang-tidy" tjf:cc/clang-version)))
 
 (defvar tjf:cc/file-format)
 (setq   tjf:cc/file-format (concat tjf:cc/clang-format ".yml"))
@@ -77,9 +83,6 @@
                                                     (concat tjf:user/dir-home    "Core/"      tjf:cc/file-format)
                                                     (concat tjf:user/dir-config  "clang/"     tjf:cc/file-format)
                                                     ".clang-format")))
-
-(defvar tjf:cc/clang-tidy)
-(setq   tjf:cc/clang-tidy (join "-" (list "clang-tidy" tjf:cc/clang-version)))
 
 (defvar tjf:cc/menu)
 (setq tjf:cc/menu
