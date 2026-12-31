@@ -1,0 +1,11 @@
+#!/usr/bin/env -S perl   # -*-Perl-*-
+
+use Modern::Perl;
+
+use constant _ME_ => $0 =~ m=([^/]+)$=;
+
+my $url = shift;
+
+my ($tag) = map { substr((split '/', $_)[-1],0,-1) } qx(git ls-remote --tags --sort=version:refname "$url" | grep -v '\\^' | tail -1);
+
+say $tag;
